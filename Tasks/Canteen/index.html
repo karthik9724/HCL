@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Geethanjali Canteen</title>
+    <style>
+        body {
+            font-family: Arial;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 520px;
+            padding: 22px;
+            border: 1px solid #ddd;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        input {
+            padding: 12px;
+        }
+
+        .name {
+            width: 95%;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .qty {
+            width: 60px;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 25px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>Geethanjali Canteen</h1>
+
+        <form id="billForm">
+
+            <label>Student Name</label>
+            <br><br>
+            <input class="name" type="text" id="studentName"
+                   placeholder="Enter name" required>
+
+            <h3>Menu</h3>
+
+            <div class="item">
+                <label>Veg biryani ₹120</label>
+                <input class="qty" type="number" id="biryani" min="0" value="0" required>
+            </div>
+
+            <div class="item">
+                <label>Masala dosa ₹60</label>
+                <input class="qty" type="number" id="dosa" min="0" value="0" required>
+            </div>
+
+            <div class="item">
+                <label>Tea ₹15</label>
+                <input class="qty" type="number" id="tea" min="0" value="0" required>
+            </div>
+
+            <button type="submit">Generate Bill</button>
+
+        </form>
+
+        <hr>
+
+        <div id="result"></div>
+
+    </div>
+
+    <script>
+        const form = document.getElementById("billForm");
+        const result = document.getElementById("result");
+
+        form.addEventListener("submit", async (e) => {
+
+            e.preventDefault();
+
+            const data = {
+                studentName: document.getElementById("studentName").value,
+                biryani: Number(document.getElementById("biryani").value),
+                dosa: Number(document.getElementById("dosa").value),
+                tea: Number(document.getElementById("tea").value)
+            };
+
+            try {
+                const response = await fetch("http://localhost:3000/bill", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                if (!response.ok) {
+                    throw new Error("Unable to generate bill");
+                }
+
+                const bill = await response.json();
+
+                let items = "";
+
+                bill.items.forEach(item => {
+                    if (item.quantity > 0) {
+                        items += `
+                            <tr>
+                                <td>${item.name} × ${item.quantity}</td>
+                                <td align="right">₹${(item.price * item.quantity).toFixed(2)}</td>
+                            </tr>
+                        `;
+                    }
+                });
+
+                result.innerHTML = `
+                    <h3>Bill ${bill.orderId}</h3>
+                    ${bill.studentName}
+
+                    <br><br>
+
+                    <table width="100%">
+                        ${items}
+
+                        <tr><td colspan="2"><hr></td></tr>
+
+                        <tr>
+                            <td>Subtotal</td>
+                            <td align="right">₹${bill.subtotal.toFixed(2)}</td>
+                        </tr>
+
+                        <tr>
+                            <td>GST 5%</td>
+                            <td align="right">₹${bill.gst.toFixed(2)}</td>
+                        </tr>
+
+                        <tr>
+                            <td><b>Total</b></td>
+                            <td align="right"><b>₹${bill.total.toFixed(2)}</b></td>
+                        </tr>
+                    </table>
+
+                    <br>
+
+                    <span style="color: green">✓ Order saved</span>
+
+                    <br><br>
+
+                    <span id="newOrder" style="color: blue; cursor: pointer">
+                        New order
+                    </span>
+                `;
+
+                document.getElementById("newOrder").addEventListener("click", () => {
+                    form.reset();
+                    result.innerHTML = "";
+                });
+
+            } catch (error) {
+                result.textContent = "Unable to connect to server";
+            }
+        });
+    </script>
+
+</body>
+</html>
