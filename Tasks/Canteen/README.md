@@ -35,7 +35,7 @@ It allows students to select food items, enter quantities, and generate their bi
 
 ### 1. Canteen Menu
 
-![Canteen Menu](screenshots/canteen-menu.png)
+![Canteen Menu](screenshots/canteen-home.png)
 
 ### 2. Generated Bill
 
