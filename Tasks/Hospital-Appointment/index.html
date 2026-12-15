@@ -1,0 +1,191 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hospital Appointment Booking</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f5f9;
+            padding: 30px;
+        }
+
+        .container {
+            width: 450px;
+            max-width: 100%;
+            margin: auto;
+            padding: 25px;
+            background: white;
+            border-radius: 10px;
+            box-sizing: border-box;
+        }
+
+        h2 {
+            text-align: center;
+            color: #245b8f;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 7px;
+            box-sizing: border-box;
+        }
+
+        button {
+            margin-top: 20px;
+            background: #245b8f;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 20px;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Hospital Appointment Booking</h2>
+
+        <form id="bookingForm">
+
+            <label>Patient Name</label>
+            <input type="text" id="patientName" required>
+
+            <label>Phone Number</label>
+            <input type="tel" id="phone"
+                   maxlength="10"
+                   pattern="[0-9]{10}"
+                   required>
+
+            <label>Select Doctor</label>
+            <select id="doctor" required>
+                <option value="">Select Doctor</option>
+                <option value="Dr. Anjali Rao">Dr. Anjali Rao (Cardiology)</option>
+                <option value="Dr. Vikram Reddy">Dr. Vikram Reddy (Neurology)</option>
+                <option value="Dr. Meera Sharma">Dr. Meera Sharma (Dermatology)</option>
+                <option value="Dr. Arjun Varma">Dr. Arjun Varma (Orthopedics)</option>
+                <option value="Dr. Kavya Nair">Dr. Kavya Nair (Pediatrics)</option>
+            </select>
+
+            <label>Appointment Time</label>
+            <select id="timeSlot" required>
+                <option value="">Select Time</option>
+                <option value="10:00 AM">10:00 AM</option>
+                <option value="11:00 AM">11:00 AM</option>
+                <option value="12:00 PM">12:00 PM</option>
+                <option value="2:00 PM">2:00 PM</option>
+                <option value="3:00 PM">3:00 PM</option>
+                <option value="4:00 PM">4:00 PM</option>
+                <option value="5:00 PM">5:00 PM</option>
+            </select>
+
+            <button type="submit">Book Appointment</button>
+
+        </form>
+
+        <div id="result"></div>
+
+    </div>
+
+    <script>
+        const form = document.getElementById("bookingForm");
+
+        form.addEventListener("submit", async function(event) {
+
+            event.preventDefault();
+
+            const patientName = document.getElementById("patientName").value.trim();
+            const phone = document.getElementById("phone").value.trim();
+            const doctor = document.getElementById("doctor").value;
+            const timeSlot = document.getElementById("timeSlot").value;
+
+            const result = document.getElementById("result");
+
+            try {
+
+                const response = await fetch("/appointments", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        patientName,
+                        phone,
+                        doctor,
+                        timeSlot
+                    })
+                });
+
+                const data = await response.json();
+
+                result.replaceChildren();
+
+                const statusNames = {
+                    201: "201 Created",
+                    400: "400 Bad request",
+                    409: "409 Conflict"
+                };
+
+                const heading = document.createElement("h3");
+                heading.textContent = statusNames[response.status] || response.status;
+                heading.className = response.ok ? "success" : "error";
+                result.appendChild(heading);
+
+                const message = document.createElement("p");
+                message.textContent = data.message;
+                result.appendChild(message);
+
+                const details = document.createElement("p");
+
+                if (response.status === 201) {
+
+                    const a = data.appointment;
+
+                    details.textContent =
+                        `ID ${a.appointmentId}. ${a.doctor} ${a.appointmentDate}, ${a.timeSlot}`;
+
+                    form.reset();
+
+                } else {
+
+                    details.textContent = data.error;
+
+                }
+
+                result.appendChild(details);
+
+            } catch (error) {
+
+                result.textContent = "Unable to connect to server";
+
+            }
+
+        });
+    </script>
+
+</body>
+</html>
