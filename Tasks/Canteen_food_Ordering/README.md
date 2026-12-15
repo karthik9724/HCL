@@ -44,7 +44,7 @@ It allows students to select food items, enter quantities, and generate their bi
 ## Project Structure
 
 ```text
-Canteen/
+Canteen_food_Ordering/
 │
 ├── index.html
 ├── server.js
